@@ -31,8 +31,13 @@ ORDER BY ort_oynama DESC;
 
 -- Performans notu. Her sorunun altındaki Cevap satırını doldurun; satırlar -- ile başlar.
 -- 1. Spark Adım 1'deki join için hangi stratejiyi seçti? Planın hangi satırında gördünüz, neden bu stratejiyi seçti?
--- Cevap: Spark EXPLAIN sonucunda kontrol edilecek (küçük tablo nedeniyle BroadcastHashJoin bekleniyor).
+-- Cevap: Spark BroadcastHashJoin stratejisini seçti (EXPLAIN planı:
+--   +- BroadcastHashJoin [kopru#6, saat#8, date_sub(tarih#7, 7)], [kopru#12, saat#14, tarih#13], Inner, BuildRight, false).
+--   lake.gold.kopru_saatlik tablosu 40.083 satır ve 1 dosyada yalnızca 206,7 KB olduğu için broadcast eşiğinin çok altındadır;
+--   Spark bu yüzden sağ tarafı BroadcastExchange ile yayınlayarak shuffle maliyetinden kaçındı.
 -- 2. lake.gold.kopru_haftalik kaç dosyadan oluşuyor? Bu tabloya partition ekler miydiniz? Neden?
--- Cevap: Files sorgusu ile doğrulanacak; küçük tablo olduğu için partition eklenmez.
+-- Cevap: lake.gold.kopru_haftalik 1 dosyadan oluşuyor (ortalama 260,6 KB). Bu tabloya partition eklemezdim;
+--   37.226 satırlık küçük bir tabloyu bölmek çok sayıda küçük dosya (small files problemi) yaratır, metadata ve okuma maliyetini artırır.
 -- 3. Adım 2'nin sonucuna göre bakım ekibi geçen haftanın gece trafiğine hangi köprüde en az güvenebilir?
--- Cevap: Adım 2 sorgusu çalıştırıldıktan sonra en yüksek ort_oynama değerine sahip köprü yazılacak.
+-- Cevap: Gece 03.00'te ortalama mutlak oynaması en yüksek olan köprü Yavuz Sultan Selim Köprüsü'dür (13,1 araç).
+--   Bakım ekibi geçen haftanın gece trafiğine en az bu köprüde güvenebilir (diğerleri: Haliç 7,2; 15 Temmuz Şehitler 6,0; FSM 5,5; Galata 4,5).
